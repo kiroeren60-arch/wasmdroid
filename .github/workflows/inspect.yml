@@ -1,16 +1,45 @@
+
 name: inspect
+
 on:
   workflow_dispatch:
+
 jobs:
   inspect:
     runs-on: ubuntu-latest
+
     steps:
       - name: Release dosyalarini indir
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release download --repo Aditya1404Sal/wasmdroid --dir rel --pattern '*'
-      - name: Listele
         run: |
+          mkdir -p rel
+          gh release download --repo Aditya1404Sal/wasmdroid --dir rel --pattern '*'
+
+      - name: Listele ve dosyalari incele
+        run: |
+          echo "=== DOSYA LISTESI ==="
           ls -lh rel
           file rel/*
           df -h .
+
+          echo "=== CHECKSUM ==="
+          cd rel
+          sha256sum -c SHA256SUMS
+          cd ..
+
+          echo "=== WEB ARAYUZU DOSYALARI ==="
+          unzip -l rel/wasmdroid-page.zip
+
+          echo "=== ARAYUZU CIKART ==="
+          mkdir -p page
+          unzip -q rel/wasmdroid-page.zip -d page
+
+          echo "=== DOSYA YAPISI ==="
+          find page -maxdepth 4 -type f | head -200
+
+          echo "=== HTML JS CSS JSON ==="
+          find page -type f \( -name "*.html" -o -name "*.js" -o -name "*.css" -o -name "*.json" \) | head -100
+
+          echo "=== BOYUTLAR ==="
+          du -sh page
