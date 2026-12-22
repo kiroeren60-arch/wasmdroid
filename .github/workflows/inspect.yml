@@ -1,0 +1,16 @@
+name: inspect
+on:
+  workflow_dispatch:
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Release dosyalarini indir
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release download --repo Aditya1404Sal/wasmdroid --dir rel
+      - name: Listele
+        run: |
+          ls -lh rel
+          file rel/*
+          df -h .
